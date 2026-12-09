@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lumen Optics — Sunglasses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --stage:#E4E8EC; --line:#C2C8CE; --soft:#8EA8BE; --accent:#334B61; --ink:#252B31; --dark:#12171C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--stage); color:var(--ink); font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; height:300vh;
+  }
+  canvas#bg, canvas#gl{ position:fixed; top:0; left:0; width:100vw; height:100vh; }
+  canvas#bg{ z-index:0; }
+  canvas#gl{ z-index:1; touch-action: pan-y; }
+  canvas#gl.free{ touch-action:none; cursor:grab; }
+  canvas#gl.free.hot{ cursor:pointer; }
+  canvas#gl.free.drag{ cursor:grabbing; }
+
+  #shadow{
+    position:fixed; z-index:1; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(37,43,49,.16), transparent);
+    pointer-events:none;
+  }
+
+  nav#pill{
+    position:fixed; top:26px; right:28px; z-index:5;
+    display:flex; align-items:center; gap:4px; padding:5px;
+    background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    backdrop-filter:blur(14px) saturate(1.2);
+    border-radius:999px;
+    box-shadow:0 1px 2px rgba(18,23,28,.06), 0 6px 22px rgba(18,23,28,.06);
+    font-size:12px;
+    transition:opacity .2s, transform .2s;
+  }
+  #plusBtn{
+    width:30px; height:30px; border-radius:50%; background:#fff; border:none;
+    box-shadow:0 1px 3px rgba(18,23,28,.12); margin-right:4px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  #plusBtn svg{ width:12px; height:12px; transition:transform .45s cubic-bezier(.2,.8,.2,1); }
+  #plusBtn.on svg{ transform:rotate(45deg); }
+
+  .toggle, .seg-btn{
+    background:transparent; border:none; cursor:pointer; font-family:'Inter',sans-serif;
+    font-size:12px; color:var(--ink); padding:7px 12px; border-radius:999px;
+    transition:background .25s, color .25s;
+  }
+  .toggle.active{ background:rgba(51,75,97,.10); color:var(--accent); font-weight:500; }
+  .seg{ display:flex; margin-left:6px; padding:6px; gap:2px; }
+  .seg-btn{ padding:7px 11px; }
+  .seg-btn.active{ background:var(--accent); color:#fff; font-weight:500; }
+
+  #minus{
+    position:fixed; bottom:7vh; left:50%; transform:translateX(-50%);
+    width:38px; height:38px; border-radius:50%; background:#fff; border:none;
+    box-shadow:0 1px 3px rgba(18,23,28,.12), 0 6px 18px rgba(18,23,28,.08);
+    cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:5;
+  }
+
+  #focus{
+    position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3;
+  }
+  #focus .name{ position:absolute; left:50%; transform:translate(-50%,0); font-size:15px; letter-spacing:.005em; text-align:center; width:100%; opacity:0; }
+  #focus .row{ position:absolute; left:50%; transform:translate(-50%,0); display:flex; align-items:center; gap:44px; opacity:0; }
+  #focus .price{ font-size:15px; }
+  #focus .buy{ font-family:'Inter',sans-serif; font-weight:500; font-size:12.5px; color:#fff; background:var(--accent); border:none; border-radius:999px; padding:9px 22px; pointer-events:auto; cursor:pointer; }
+
+  #hoverTag{
+    position:fixed; z-index:4; transform:translateX(-50%); text-align:center;
+    font-size:10.5px; line-height:1.45; color:rgba(37,43,49,.55); opacity:0; pointer-events:none;
+  }
+  #hoverTag span{ display:block; }
+
+  #close{
+    position:fixed; width:26px; height:26px; border:1px solid var(--ink); border-radius:4px;
+    background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; z-index:6;
+  }
+
+  main{ position:relative; z-index:2; pointer-events:none; }
+  section.sec{ height:100vh; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  @media (max-width:760px){
+    nav#pill{ top:14px; right:50%; transform:translateX(50%); font-size:11px; gap:0; padding:4px; }
+    .toggle, .seg-btn{ padding:6px 8px; }
+    #plusBtn{ width:26px; height:26px; }
+    .seg{ margin-left:2px; padding:2px; gap:2px; }
+    #focus .row{ gap:28px; }
+    #focus .name, #focus .price{ font-size:14px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <canvas id="gl"></canvas>
+  <div id="shadow"></div>
+
+  <nav id="pill">
+    <button id="plusBtn" aria-label="Flat layout">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M6 1V11M1 6H11" stroke="#252B31" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="toggle" data-f="round">Round</button>
+    <button class="toggle" data-f="aviator">Aviator</button>
+    <button class="toggle" data-f="under150">Under $150</button>
+    <div class="seg">
+      <button class="seg-btn active" data-m="all">All</button>
+      <button class="seg-btn" data-m="acetate">Acetate</button>
+      <button class="seg-btn" data-m="metal">Metal</button>
+    </div>
+  </nav>
+
+  <button id="minus" aria-label="Back to sphere">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M1 6H11" stroke="#252B31" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+
+  <div id="focus">
+    <div class="name"></div>
+    <div class="row"><div class="price"></div><button class="buy">Buy Now</button></div>
+  </div>
+
+  <div id="hoverTag"><span class="n"></span><span class="p"></span></div>
+
+  <button id="close" aria-label="Close focus">
+    <svg viewBox="0 0 10 10" fill="none"><path d="M1 1L9 9M9 1L1 9" stroke="#252B31" stroke-width="1.3" stroke-linecap="round"/></svg>
+  </button>
+
+  <main>
+    <section class="sec"><h1 class="sr-only">Sunglasses collection</h1></section>
+    <section class="sec"><h1 class="sr-only">Browse the grid</h1></section>
+    <section class="sec"><h1 class="sr-only">Product focus</h1></section>
+  </main>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

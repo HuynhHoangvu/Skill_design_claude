@@ -35,6 +35,15 @@ This applies whether you (Claude) are driving the conversation directly, or you 
 
 **Skip this step for:** small, well-scoped asks ("add a DELETE endpoint for this resource", "add an index on this column", "fix this bug") where the business context is already obvious or already established earlier in the conversation.
 
+## Also propose current technology options — don't just recite the static stack
+
+The reference stack in `references/master-checklist.md` and `references/design-questions.md` (NestJS, Next.js, PostgreSQL, Prisma, BullMQ, etc.) is Vu's familiar baseline, not a ceiling. It's a point-in-time snapshot and will go stale — new libraries, hosting options, and even better defaults appear constantly. So alongside the discovery questions and the design itself, actively suggest relevant **up-to-date** technology choices rather than only recommending whatever's listed in the reference files:
+
+1. When the project touches an area where tooling moves fast or where a non-default choice could genuinely help (ORM, auth provider, queue/worker system, hosting/deploy target, observability stack, AI-specific tooling, etc.), use web search to check what's current/well-regarded right now rather than relying purely on the static reference table — the written checklist may be out of date by the time Vu reads it.
+2. Present it as an option with a reason, not a decree: name the current default from the reference stack, then the newer/alternative option, and the concrete trade-off (maturity, learning curve, hosting cost, how well it fits his existing stack) — let Vu decide, don't just swap it in silently.
+3. Weigh this against his actual constraints: he's often solo, time-boxed, and reusing a stack he already knows across RegenX/Pacific Peptide/other projects — so a shinier new tool is only worth proposing if the upside is real for his context, not novelty for its own sake.
+4. This applies most when he's starting something new (good moment to reconsider defaults) and least when he's extending an existing system (consistency with what's already running usually wins over a newer tool).
+
 ## The core habit: ask these before designing any feature
 
 This is the single highest-value part of the checklist. Before proposing a schema, API, or implementation for *any* feature, mentally (or explicitly, if the stakes are real) run through:

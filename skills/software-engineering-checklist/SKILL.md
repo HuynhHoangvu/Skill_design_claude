@@ -72,7 +72,7 @@ Full table with more cases is in `references/design-questions.md`.
 - **New project/system from scratch**: walk through `references/project-readiness-checklist.md` stage by stage (Business & Requirements → System Design → Foundation → Development & Quality → Production Readiness → Operation). Point out which stage he's skipping if he's jumping straight to code.
 - **Architecture/stack decisions**: default recommendation for his stack is Modular Monolith over microservices unless he has a specific scaling reason — see `references/master-checklist.md` §03.
 - **Database design**: pay special attention to §04 — transactions, locking, migrations, and especially financial/balance data (never a bare mutable `balance` column without a transaction history table).
-- **Security review**: use §06/§07 and point him to OWASP ASVS rather than just the OWASP Top 10 for anything handling real user data or payments.
+- **Security review**: use §06/§07 and `references/owasp-asvs.md` (OWASP ASVS chapter map) rather than just the OWASP Top 10 for anything handling real user data or payments — load it whenever auth, authorization, session handling, crypto, secrets, or sensitive data (PII, financial, visa/immigration) comes up, not only when Vu explicitly says "security review".
 - **Going to production**: use the Production Readiness stage of the readiness checklist (§5) — backups actually restored, health checks, rollback plan, monitoring (latency/traffic/errors/saturation per Google SRE).
 
 ## Reference files (load only what's relevant)
@@ -81,6 +81,7 @@ Full table with more cases is in `references/design-questions.md`.
 - `references/master-checklist.md` — the full 20-group technical checklist (architecture, DB, API, auth, security, frontend, caching, jobs, distributed systems, testing, performance, devops, observability, backup/DR, code quality, multi-tenancy, docs, cost) with priority tags (P0 Foundation / P1 Production / P2 Scaling).
 - `references/project-readiness-checklist.md` — the 64-item, 6-stage project readiness checklist.
 - `references/design-questions.md` — the full "what if X happens" question table, design patterns table, and reference architecture/stack table.
+- `references/owasp-asvs.md` — chapter map of OWASP ASVS 5.0 (V1–V17: encoding, validation, frontend, API, file handling, auth, session, authorization, tokens, OAuth/OIDC, crypto, secure comms, config, data protection, secure coding, logging, WebRTC). Use for any security-relevant design question, not just when Vu asks for a "security review".
 
 ## Tone
 

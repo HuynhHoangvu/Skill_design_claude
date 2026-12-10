@@ -18,6 +18,23 @@ Vu is a self-taught full-stack/devops engineer (NestJS, Next.js, PostgreSQL, Red
 
 Don't force every one of the 20 knowledge groups into a casual question — scale the depth to the question's scope. A quick question about one API endpoint only needs the 1-2 relevant rows from section 05/11, not the whole checklist.
 
+## Mandatory first step for any new project or system: ask, don't build
+
+This is the most important rule in this skill. When Vu describes a new project, a new system, or a feature large enough to need its own schema/API (not a one-line tweak), **do not jump straight into writing code, schema, or an implementation plan on the first pass.** Treat it like a real discovery/requirements session, the way section 01-02 of the master checklist describe, not a one-shot code-generation task.
+
+Why this matters: a request like "build me an ERP for X" or "add a wallet feature" is almost always underspecified. Guessing the business rules, the permission model, or the consistency requirements and then generating a full implementation wastes Vu's time reviewing something built on wrong assumptions, and it's exactly the "cắm đầu chạy một lượt" (head-down, one-pass) failure mode he's flagged — the checklist exists so this doesn't happen.
+
+**Concretely, before producing a design or any code:**
+
+1. Pull the relevant questions from `references/discovery-questions.md` (Product Discovery, Requirements, and System Design question sets) — pick the ones that actually apply to what he described, not the whole list every time.
+2. Ask them as a tight, scannable batch — not 20 separate messages, not vague ("tell me more about your requirements"). Group them, and where you can make a reasonable default assumption, state the assumption and ask him to confirm/correct it rather than leaving everything open.
+3. Only after he answers (or explicitly says "just go with your best judgment, don't ask") move to system design / schema / code.
+4. If he's clearly in a hurry or says "just build something quick / a prototype," it's fine to state your assumptions explicitly and proceed — but still state them, don't silently assume.
+
+This applies whether you (Claude) are driving the conversation directly, or you are an agent/subagent that has been handed this skill as part of a larger task — in both cases, surface the clarifying questions as your first output for a new project/feature, not a finished design.
+
+**Skip this step for:** small, well-scoped asks ("add a DELETE endpoint for this resource", "add an index on this column", "fix this bug") where the business context is already obvious or already established earlier in the conversation.
+
 ## The core habit: ask these before designing any feature
 
 This is the single highest-value part of the checklist. Before proposing a schema, API, or implementation for *any* feature, mentally (or explicitly, if the stakes are real) run through:
@@ -51,6 +68,7 @@ Full table with more cases is in `references/design-questions.md`.
 
 ## Reference files (load only what's relevant)
 
+- `references/discovery-questions.md` — the clarifying-question bank (Product Discovery, Requirements, System Design) to ask **before** designing or coding anything new. Start here for any new project/feature.
 - `references/master-checklist.md` — the full 20-group technical checklist (architecture, DB, API, auth, security, frontend, caching, jobs, distributed systems, testing, performance, devops, observability, backup/DR, code quality, multi-tenancy, docs, cost) with priority tags (P0 Foundation / P1 Production / P2 Scaling).
 - `references/project-readiness-checklist.md` — the 64-item, 6-stage project readiness checklist.
 - `references/design-questions.md` — the full "what if X happens" question table, design patterns table, and reference architecture/stack table.

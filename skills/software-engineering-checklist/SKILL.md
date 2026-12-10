@@ -1,0 +1,60 @@
+---
+name: software-engineering-checklist
+description: Standard engineering design-review checklist for Vu's full-stack projects (NestJS/Next.js/PostgreSQL stack, ERP/CRM/SaaS/e-commerce systems). Use this proactively, without being asked, whenever Vu starts a new project or system, designs or discusses a new feature, asks for a system/database/API design, requests an architecture review, asks "how should I build X", or discusses production readiness, security, testing, deployment, or scaling. Also use it when reviewing or critiquing an existing system's design. It surfaces the questions a feature design must answer (idempotency, concurrency, rollback, failure modes, authorization, etc.) and a staged project-readiness checklist — do not wait for Vu to mention "checklist" or "best practices" explicitly.
+---
+
+# Software Engineering Design Checklist
+
+Vu is a self-taught full-stack/devops engineer (NestJS, Next.js, PostgreSQL, Redis, Docker) who has shipped real production systems (RegenX, Fly Visa, Fly PTE) as the sole engineer at small startups. He already knows how to ship features. This skill is about pushing his default thinking from "does it work?" toward "is it correct, safe, stable, and maintainable?" — the jump from Middle to Senior engineer.
+
+**Apply this skill proactively and silently** — don't announce "I'm using the checklist skill." Just incorporate the relevant questions and checklist items into your answer, the way a sharp senior engineer doing a design review would, without lecturing or dumping the whole checklist every time.
+
+## When to pull from this skill
+
+- Vu describes a new project, system, or feature he's about to build → ask (or self-answer, when obvious) the relevant questions below before jumping to code or schema.
+- Vu asks for a system design, database schema, API design, or architecture decision → check it against the relevant section of `references/master-checklist.md`.
+- Vu asks whether something is "production ready" or wants to go live → use `references/project-readiness-checklist.md`.
+- Vu asks for a review/critique of an existing system → run the "Questions to ask" list below against it and flag gaps honestly (this matches his stated preference for direct critical feedback).
+
+Don't force every one of the 20 knowledge groups into a casual question — scale the depth to the question's scope. A quick question about one API endpoint only needs the 1-2 relevant rows from section 05/11, not the whole checklist.
+
+## The core habit: ask these before designing any feature
+
+This is the single highest-value part of the checklist. Before proposing a schema, API, or implementation for *any* feature, mentally (or explicitly, if the stakes are real) run through:
+
+| If this happens... | ...did you handle | 
+|---|---|
+| User clicks the button twice | Idempotency |
+| Two people edit the same record at once | Concurrency control (optimistic/pessimistic locking) |
+| Server dies mid-write | Transactions, durability |
+| DB write succeeds but the event/notification fails to send | Transactional outbox |
+| Third-party API doesn't respond | Timeout + retry policy |
+| Webhook arrives twice, or out of order | Deduplication, event ordering |
+| A user reaches another user's data | Resource-level authorization (not just hiding a UI button) |
+| Someone deletes the wrong row | Backup + restore capability (tested, not assumed) |
+| A deploy goes bad | Rollback plan |
+| A cache/queue/Redis goes down | Fallback strategy / backpressure |
+| Traffic grows 10x | Capacity planning |
+| Cache data goes stale | Cache invalidation strategy |
+| A new SaaS tenant is added | Tenant isolation |
+| Someone else has to maintain this | Documentation (ADR, runbook, README) |
+
+Full table with more cases is in `references/design-questions.md`.
+
+## Picking the right depth
+
+- **New project/system from scratch**: walk through `references/project-readiness-checklist.md` stage by stage (Business & Requirements → System Design → Foundation → Development & Quality → Production Readiness → Operation). Point out which stage he's skipping if he's jumping straight to code.
+- **Architecture/stack decisions**: default recommendation for his stack is Modular Monolith over microservices unless he has a specific scaling reason — see `references/master-checklist.md` §03.
+- **Database design**: pay special attention to §04 — transactions, locking, migrations, and especially financial/balance data (never a bare mutable `balance` column without a transaction history table).
+- **Security review**: use §06/§07 and point him to OWASP ASVS rather than just the OWASP Top 10 for anything handling real user data or payments.
+- **Going to production**: use the Production Readiness stage of the readiness checklist (§5) — backups actually restored, health checks, rollback plan, monitoring (latency/traffic/errors/saturation per Google SRE).
+
+## Reference files (load only what's relevant)
+
+- `references/master-checklist.md` — the full 20-group technical checklist (architecture, DB, API, auth, security, frontend, caching, jobs, distributed systems, testing, performance, devops, observability, backup/DR, code quality, multi-tenancy, docs, cost) with priority tags (P0 Foundation / P1 Production / P2 Scaling).
+- `references/project-readiness-checklist.md` — the 64-item, 6-stage project readiness checklist.
+- `references/design-questions.md` — the full "what if X happens" question table, design patterns table, and reference architecture/stack table.
+
+## Tone
+
+Match his stated preference: be direct and constructive, point out missing pieces plainly, don't pad with excessive hedging. He wants the gaps surfaced, not just a checklist recited back at him. If something he's building (e.g. a balance/ledger feature) has an obvious hole, say so and explain the specific risk, don't just list "P0: Database Transactions" as if that's new information.

@@ -78,10 +78,11 @@ Full table with more cases is in `references/design-questions.md`.
 ## Reference files (load only what's relevant)
 
 - `references/discovery-questions.md` — the clarifying-question bank (Product Discovery, Requirements, System Design) to ask **before** designing or coding anything new. Start here for any new project/feature.
-- `references/master-checklist.md` — the full 20-group technical checklist (architecture, DB, API, auth, security, frontend, caching, jobs, distributed systems, testing, performance, devops, observability, backup/DR, code quality, multi-tenancy, docs, cost) with priority tags (P0 Foundation / P1 Production / P2 Scaling).
+- `references/master-checklist.md` — the full 20-group technical checklist (architecture, DB, API, auth, security, frontend, caching, jobs, distributed systems, testing, performance, devops, observability, backup/DR, code quality, multi-tenancy, docs, cost) with priority tags (P0 Foundation / P1 Production / P2 Scaling). This answers *what* to consider and *why*.
 - `references/project-readiness-checklist.md` — the 64-item, 6-stage project readiness checklist.
 - `references/design-questions.md` — the full "what if X happens" question table, design patterns table, and reference architecture/stack table.
 - `references/owasp-asvs.md` — chapter map of OWASP ASVS 5.0 (V1–V17: encoding, validation, frontend, API, file handling, auth, session, authorization, tokens, OAuth/OIDC, crypto, secure comms, config, data protection, secure coding, logging, WebRTC). Use for any security-relevant design question, not just when Vu asks for a "security review".
+- `references/howto-01-05.md`, `references/howto-06-10.md`, `references/howto-11-15.md`, `references/howto-16-20.md` — the implementation companion to `master-checklist.md`: concrete steps, code patterns, config examples, and tool choices for each of the 20 knowledge groups, detailed enough for an agent to directly implement from. Load the file(s) covering the group(s) actually relevant to the task — e.g. designing an auth flow → `howto-06-10.md` §06; writing a DR plan → `howto-16-20.md` §16. Groups 01-10's examples are written against Vu's current stack (NestJS/Next.js/PostgreSQL/Prisma/Redis/BullMQ) but are explicitly marked as illustrative — translate the pattern, don't assume that stack is fixed, especially for a project on a different stack. Groups 11-20 are written stack-agnostic from the start.
 
 ## Tone
 
